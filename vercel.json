@@ -1,4 +1,9 @@
 {
   "framework": null,
+  "git": {
+    "deploymentEnabled": {
+      "fs/update-maintenance-dec-2026": false
+    }
+  },
   "buildCommand": "MIGRATION_DATABASE_URL=\"${MIGRATION_DATABASE_URL:-$DATABASE_URL_UNPOOLED}\" pnpm db:migrate && pnpm build"
 }
