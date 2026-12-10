@@ -1,95 +1,66 @@
-# Maintenance update: 2026-11-18
+# Runtime and dependency maintenance
 
-`fs/update-maintenance` started from `origin/master` at `2bb0187`. The repository
-tracks one pnpm lockfile and one GitHub Actions workflow.
+## Runtime and builds
 
-## Runtime and build settings
+- Keep pnpm in `.tool-versions` and `package.json` (`packageManager`) in sync.
+  CI reads Node.js and pnpm from `.tool-versions`. Match the CI PostgreSQL image
+  tag to the PostgreSQL pin.
+- `vercel.json` runs `pnpm db:migrate` before `pnpm build`, including on Preview
+  builds. The [November maintenance PR (#83)](https://github.com/jfranciscosousa/shopping-list/pull/83)
+  triggered a [Vercel Preview deployment](https://vercel.com/francisco-sousas-projects-4cbce6c9/shopping-list/4igHDZSad2zyDKitx9pD3t6QD2e7).
+  Verify the Preview deployment policy and direct database target before publishing a
+  branch. The repository does not pin the hosted Node.js version. The current
+  Vercel runtime and Preview database settings were not verified.
 
-- Keep `.tool-versions` and `package.json` (`packageManager`) in sync for pnpm.
-  CI reads Node and pnpm from `.tool-versions`. Match the CI PostgreSQL image
-  tag to the PostgreSQL version in `.tool-versions`.
-- `vercel.json` runs migrations before the build and does not set a Node
-  version. Hosted Vercel runtime settings were not verified.
+## Holds and prereleases
 
-## Versions
+- Drizzle ORM and Kit stay at `1.0.0-rc.4`. Kit `1.0.0-rc.6` rejects the tracked
+  snapshot in both `db:check` and `db:generate` and requires `drizzle-kit up`.
+  The stable tags (`0.45.4` and `0.31.11`) predate the 1.0 migration line.
+  Review the snapshot conversion and verify migrations on fresh and existing
+  disposable databases before upgrading. Checked 2026-12-10.
+- Nitro `3.0.261103-rc` is still the latest release. Recheck when Nitro ships a
+  newer release. Checked 2026-12-10.
+- Babel still pins `gensync` `1.0.0-beta.2` and uses `@jridgewell/gen-mapping`
+  `0.4.0-beta.0`. The former has no stable release; the stable gen-mapping tag
+  is on the older `0.3` line. Recheck when Babel selects stable versions.
+  Checked 2026-12-10.
+- Vercel CLI's optional builders still select Micro `9.3.5-canary.3` and
+  Rolldown `1.0.0-rc.1` despite newer stable releases. The optional WASI
+  dependencies in the CLI graph report missing `@emnapi/core` and
+  `@emnapi/runtime` peers. Linux x64 uses native bindings; WASI was not tested.
+  Recheck when the builders update these dependencies. Checked 2026-12-10.
 
-| Item                    | Before  | After   |
-| ----------------------- | ------- | ------- |
-| Node.js                 | 26.13.0 | 26.13.1 |
-| pnpm                    | 12.18.0 | 12.21.0 |
-| PostgreSQL and CI image | 18.6    | 18.7    |
-| TanStack Query          | 5.107.1 | 5.108.0 |
-| AI SDK                  | 7.0.165 | 7.0.176 |
-| dotenv                  | 18.0.9  | 18.0.10 |
-| jose                    | 6.2.16  | 6.2.17  |
-| lucide-react            | 1.70.0  | 1.75.0  |
-| Babel core              | 8.1.0   | 8.1.2   |
-| Rolldown Babel plugin   | 0.3.0   | 0.3.1   |
-| Vite React plugin       | 6.2.1   | 6.3.0   |
-| Playwright              | 1.65.0  | 1.65.1  |
-| lint-staged             | 17.6.0  | 17.6.1  |
-| oxfmt                   | 0.77.0  | 0.79.0  |
-| oxlint                  | 1.92.0  | 1.94.0  |
-| Vercel CLI              | 65.12.1 | 66.1.0  |
-| Vitest                  | 5.1.0   | 5.1.1   |
+## Audit overrides
 
-`pnpm outdated` shows no newer stable direct packages. The action SHA pins
-already match checkout `v7.0.1`, setup-node `v7.1.0`, pnpm/action-setup `v6.1.1`,
-and tool-versions-action `v2.0.0`. The workflow still uses Ubuntu 26.04.
+Remove an override when the upstream parent selects a fixed version. Removal
+checks still selected older versions on these edges. Checked 2026-12-10.
 
-## Holds and overrides
+| Parent                                                     | Dependency and version                                 |
+| ---------------------------------------------------------- | ------------------------------------------------------ |
+| `@vercel/container`, `@vercel/fun`                         | `tar` 7.5.24                                           |
+| `@vercel/static-config`                                    | `ajv` 8.20.0                                           |
+| `@vercel/python-analysis`                                  | `minimatch` 10.2.6, `js-yaml` 4.3.2, `smol-toml` 1.9.1 |
+| `@vercel/container`, `@vercel/rust`, `@vercel/cli-support` | `smol-toml` 1.9.1                                      |
+| `@vercel/node`                                             | `path-to-regexp` 6.3.0, `undici` 6.29.1                |
+| `@vercel/remix-builder`                                    | `path-to-regexp` 6.3.0                                 |
+| `@vercel/backends`, `@vercel/hono`, `@vercel/express`      | `path-to-regexp` 8.4.2                                 |
+| `@vercel/cli-config` 0.3.1                                 | `zod` 4.6.7; 0.5.0 already selects this version        |
 
-- Drizzle ORM and Kit: kept `1.0.0-rc.4`. ORM `rc.5` reapplied migrations to an
-  isolated `rc.4` database without changing its schema. Kit `rc.5` failed
-  `db:check` on the tracked snapshot and requested `drizzle-kit up`. Review the
-  snapshot conversion and test fresh and existing databases before updating.
-  The stable tags (`0.45.4` and `0.31.11`) predate the tracked 1.0 migration line.
-  Checked 2026-11-18.
-- Nitro: `3.0.261103-rc` is current. Recheck when `nitro` ships a stable release.
-  Checked 2026-11-18.
-- The optional Rolldown WebAssembly binding still pins `@emnapi/core` and
-  `@emnapi/runtime` to `2.0.0-beta.2`. Both packages have a newer `beta.3`, but
-  the binding still selects `beta.2`. Recheck when the binding updates its pins.
-  Checked 2026-11-18.
-- Babel still selects `gensync` `1.0.0-beta.2` and `@jridgewell/gen-mapping`
-  `0.4.0-beta.0`. Neither has a newer stable release. Vercel CLI's dependency
-  graph still selects `@workflow/serde` `4.1.0-beta.2`, `micro` `9.3.5-canary.3`,
-  and Rolldown `1.0.0-rc.1`, despite newer stable releases. Recheck when the
-  upstream parents update these pins. Checked 2026-11-18.
-- Dropped both `source-map-js` overrides; both edges still resolve `1.2.2`.
-  Dropped the `brace-expansion` overrides and refreshed the lock to `1.1.22` and
-  `5.0.13`. Dropped obsolete `vercel>undici` and `vercel>smol-toml` edges.
-- Tested each old override independently. Retained the following Vercel tool
-  overrides because the parent packages still select older versions. Remove
-  them when the corresponding parent selects a fixed version. Checked 2026-11-18.
+## Open audit findings
 
-| Parent                                                | Dependency and version                                 |
-| ----------------------------------------------------- | ------------------------------------------------------ |
-| `@vercel/container`                                   | `tar` 7.5.23, `smol-toml` 1.9.1                        |
-| `@vercel/static-config`                               | `ajv` 8.20.0                                           |
-| `@vercel/python-analysis`                             | `minimatch` 10.2.6, `js-yaml` 4.3.2, `smol-toml` 1.9.1 |
-| `@vercel/rust`                                        | `smol-toml` 1.9.1                                      |
-| `@vercel/node`                                        | `path-to-regexp` 6.3.0, `undici` 6.29.1                |
-| `@vercel/remix-builder`                               | `path-to-regexp` 6.3.0                                 |
-| `@vercel/backends`, `@vercel/hono`, `@vercel/express` | `path-to-regexp` 8.4.2                                 |
-| `@vercel/cli-support`                                 | `smol-toml` 1.9.1 (new override)                       |
-| `@vercel/cli-config`                                  | `zod` 4.6.7 (new override)                             |
+`pnpm audit` reports 44 findings (27 high, 14 moderate, 3 low), all transitive
+in the Vercel CLI development graph. `pnpm audit --prod` reports zero. The
+production graph previously had two DOMPurify findings through jsPDF; the
+lockfile now resolves DOMPurify 3.5.1. Checked 2026-12-10.
 
-## Audit
-
-`pnpm audit` fell from **25 to 22** findings: high 9 → 8, moderate 13 → 11,
-low 3 → 3. All findings were transitive. The `smol-toml` override closes
-three CLI findings. The `zod` override fixes the 4.x path; the 3.x paths remain.
-GitHub Dependabot reported 17 open alerts on `master`, before these local changes.
-
-| Dependency                | Remaining finding                                                                                                                                  | Scope and blocker                                                                                                                                                                                                          |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `picomatch` 2.3.2 / 4.0.7 | [GHSA-fc5q-39xc-vjpf](https://github.com/advisories/GHSA-fc5q-39xc-vjpf)                                                                           | 4.0.7 is the one production-graph finding, through TanStack Start's tooling. No patched release. The local production bundle inspection did not find `picomatch`; hosted reachability was not verified. 2.3.2 is CLI-only. |
-| `undici` 5.29.0           | 16 advisories, listed below                                                                                                                        | Vercel CLI only. `@vercel/cli-support` pins 5.29.0; no patched 5.x release.                                                                                                                                                |
-| `@fastify/busboy` 2.1.1   | [GHSA-x8mw-p69m-v3mx](https://github.com/advisories/GHSA-x8mw-p69m-v3mx), [GHSA-gxm5-99cw-xjw9](https://github.com/advisories/GHSA-gxm5-99cw-xjw9) | Vercel CLI through Undici 5. The fix is in 3.x.                                                                                                                                                                            |
-| `zod` 3.22.4              | [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5)                                                                           | Vercel CLI builder dependencies use Zod 3. The fix is in 4.x; the application's Zod is patched.                                                                                                                            |
-| `glob` 13.0.7             | [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4)                                                                           | Vercel CLI builders pin `@vercel/nft` 1.10.0, which uses Glob 13. Newer NFT uses fixed Glob 14 but the builders do not select it.                                                                                          |
-| `minimatch` 10.2.6        | [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249)                                                                           | Vercel CLI through Glob 13 and Python analysis. The fix is in 11.x.                                                                                                                                                        |
+| Dependency              | Findings                                                                                                                                           | Blocker                                                                                                            |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `undici` 5.29.0         | 16, listed below                                                                                                                                   | `@vercel/cli-support` pins 5.29.0. No patched 5.x release.                                                         |
+| `@fastify/busboy` 2.1.1 | [GHSA-x8mw-p69m-v3mx](https://github.com/advisories/GHSA-x8mw-p69m-v3mx), [GHSA-gxm5-99cw-xjw9](https://github.com/advisories/GHSA-gxm5-99cw-xjw9) | Undici 5 expects Busboy 2.x; fixes are in 3.x.                                                                     |
+| `glob` 13.0.7           | [GHSA-qxr8-q827-836c](https://github.com/advisories/GHSA-qxr8-q827-836c), [GHSA-c6wh-w8c3-cv3g](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g) | Vercel builders pin NFT 1.10.0, which uses Glob 13.x. Fixes are in 14.0.6.                                         |
+| `minimatch` 10.2.6      | [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249), [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4) | Glob and Python analysis still select 10.x or earlier. Fixes are in 11.x.                                          |
+| `tar` 7.5.24            | 22, listed below                                                                                                                                   | The CLI builders still select 7.x. The 7.5.24 override fixes one advisory; remaining fixes require at least 8.0.2. |
 
 Undici advisories: `GHSA-g9mf-h72j-4rw9`, `GHSA-2mjp-6q6p-2qxm`,
 `GHSA-vrm6-8vpv-qv8q`, `GHSA-v9p9-hfj2-hcw8`, `GHSA-4992-7rv2-5pvq`,
@@ -98,30 +69,23 @@ Undici advisories: `GHSA-g9mf-h72j-4rw9`, `GHSA-2mjp-6q6p-2qxm`,
 `GHSA-r53p-7pc4-xj5r`, `GHSA-2m5v-pch6-74hx`, `GHSA-qrxm-fqhp-jwvm`,
 `GHSA-9fm3-97px-rjf6`, `GHSA-vxpw-j846-p89q`.
 
-Recheck the CLI findings when Vercel updates its dependency ranges. Do not
-force incompatible major versions into the CLI graph. Recheck Picomatch when a
-patched release ships or TanStack Start no longer brings in an affected version.
-Checked 2026-11-18.
+Tar advisories: `GHSA-25mm-r35j-6hgm`, `GHSA-mhqm-9wj8-w7r4`,
+`GHSA-jmj2-9c5q-vw73`, `GHSA-hqgx-p3r3-2cfg`, `GHSA-gvrf-jx37-rjv5`,
+`GHSA-6wwr-g865-f46r`, `GHSA-4pf9-5fpx-xmr6`, `GHSA-3wwj-8j6r-q339`,
+`GHSA-98v3-7xjr-fg83`, `GHSA-wpwg-r92p-fjjh`, `GHSA-rgjp-p5j7-w36x`,
+`GHSA-qv2w-fc3h-pm27`, `GHSA-p96f-8xj2-g85p`, `GHSA-mpg7-vg3p-wc3m`,
+`GHSA-ffhw-4r4q-5cwv`, `GHSA-7c32-79xj-j3jp`, `GHSA-72fp-85cc-g945`,
+`GHSA-xm6h-2993-3ch9`, `GHSA-9hmx-4f52-v64x`, `GHSA-9239-v992-p74f`,
+`GHSA-5qxq-cgm8-6j7r`, `GHSA-343g-5v7x-x325`.
 
-## Verification
+Recheck when Vercel updates these dependency ranges. Do not force incompatible
+major versions into the CLI graph.
 
-Run both `pnpm test:e2e` and `PLAYWRIGHT_PRODUCTION=1 pnpm test:e2e` headless.
-Set a unique `PLAYWRIGHT_BASE_URL`. The development run skips one
-production-only test. The guarded E2E runner does not write `.env.local`;
-`pnpm setup:local` does.
+## Local verification
 
-The baseline passed frozen install, format, typecheck, lint, migration check,
-and both builds. Two authentication unit tests timed out at 5 seconds. The
-headless development layout test passed on retry; one production-only test was
-skipped. All 12 baseline production E2E tests passed.
-
-The final run passed frozen install, format, typecheck, lint, migration check,
-`db:generate` (no changes), both builds, and all 63 unit tests. Development E2E
-passed 11 tests and skipped the production-only test. Production E2E passed all
-12 tests. The local CI E2E command passed 11 tests with the same skip.
-All final database checks used isolated PostgreSQL 18.7 databases.
-
-The local Vercel CLI version and `env pull --help` commands passed. The actual
-environment pull and AI Gateway calls were not run.
-
-No push, deployment, hosted CI run, production write, or `.env` change.
+Run `pnpm test:e2e` and `PLAYWRIGHT_PRODUCTION=1 pnpm test:e2e` headless.
+Use a free `PLAYWRIGHT_BASE_URL` port for each run. The development run skips
+one production-only test. The guarded E2E runner migrates a disposable,
+workspace-local database without writing `.env.local`; `pnpm setup:local`
+writes that file. For a local Vercel preset build without deploying or running
+migrations, run `NITRO_PRESET=vercel pnpm build`.
