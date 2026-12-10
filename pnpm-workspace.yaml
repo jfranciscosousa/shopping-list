@@ -2,12 +2,13 @@ autoInstallPeers: false
 shamefullyHoist: true
 minimumReleaseAge: 0
 overrides:
-  "@vercel/container>tar": 7.5.23
+  "@vercel/container>tar": 7.5.24
+  "@vercel/fun>tar": 7.5.24
   "@vercel/static-config>ajv": 8.20.0
   "@vercel/python-analysis>minimatch": 10.2.6
   "@vercel/python-analysis>js-yaml": 4.3.2
   "@vercel/cli-support>smol-toml": 1.9.1
-  "@vercel/cli-config>zod": 4.6.7
+  "@vercel/cli-config@0.3.1>zod": 4.6.7
   "@vercel/container>smol-toml": 1.9.1
   "@vercel/python-analysis>smol-toml": 1.9.1
   "@vercel/rust>smol-toml": 1.9.1
@@ -20,4 +21,3 @@ overrides:
 allowBuilds:
   core-js: false
   esbuild: true
-  sharp: true
