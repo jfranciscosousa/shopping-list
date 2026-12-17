@@ -2,6 +2,8 @@
 
 ## Runtime and builds
 
+- Node.js is pinned only in `.tool-versions`. CI reads it from there. The
+  repository has no `engines`, Dockerfile, `.node-version`, or `mise.toml`.
 - Keep pnpm in `.tool-versions` and `package.json` (`packageManager`) in sync.
   CI reads Node.js and pnpm from `.tool-versions`. Match the CI PostgreSQL image
   tag to the PostgreSQL pin.
@@ -18,9 +20,10 @@
   snapshot in both `db:check` and `db:generate` and requires `drizzle-kit up`.
   The stable tags (`0.45.4` and `0.31.11`) predate the 1.0 migration line.
   Review the snapshot conversion and verify migrations on fresh and existing
-  disposable databases before upgrading. Checked 2026-12-10.
-- Nitro `3.0.261103-rc` is still the latest release. Recheck when Nitro ships a
-  newer release. Checked 2026-12-10.
+  disposable databases before upgrading. Rechecked 2026-12-17: Drizzle rc.6 is still the newest tag and Kit rc.6 still
+  fails `db:check`.
+- Nitro `3.0.261211-rc` is the latest release and has no stable release. Recheck
+  when Nitro ships a stable release. Checked 2026-12-17.
 - Babel still pins `gensync` `1.0.0-beta.2` and uses `@jridgewell/gen-mapping`
   `0.4.0-beta.0`. The former has no stable release; the stable gen-mapping tag
   is on the older `0.3` line. Recheck when Babel selects stable versions.
@@ -34,7 +37,7 @@
 ## Audit overrides
 
 Remove an override when the upstream parent selects a fixed version. Removal
-checks still selected older versions on these edges. Checked 2026-12-10.
+checks still selected older versions on these edges. Checked 2026-12-17.
 
 | Parent                                                     | Dependency and version                                 |
 | ---------------------------------------------------------- | ------------------------------------------------------ |
@@ -43,23 +46,22 @@ checks still selected older versions on these edges. Checked 2026-12-10.
 | `@vercel/python-analysis`                                  | `minimatch` 10.2.6, `js-yaml` 4.3.2, `smol-toml` 1.9.1 |
 | `@vercel/container`, `@vercel/rust`, `@vercel/cli-support` | `smol-toml` 1.9.1                                      |
 | `@vercel/node`                                             | `path-to-regexp` 6.3.0, `undici` 6.29.1                |
+| `@vercel/fun`, `@vercel/redwood`                           | `semver` 7.8.6 and 6.3.2                               |
 | `@vercel/remix-builder`                                    | `path-to-regexp` 6.3.0                                 |
 | `@vercel/backends`, `@vercel/hono`, `@vercel/express`      | `path-to-regexp` 8.4.2                                 |
 | `@vercel/cli-config` 0.3.1                                 | `zod` 4.6.7; 0.5.0 already selects this version        |
 
 ## Open audit findings
 
-`pnpm audit` reports 44 findings (27 high, 14 moderate, 3 low), all transitive
-in the Vercel CLI development graph. `pnpm audit --prod` reports zero. The
-production graph previously had two DOMPurify findings through jsPDF; the
-lockfile now resolves DOMPurify 3.5.1. Checked 2026-12-10.
+`pnpm audit` reports 42 findings (27 high, 12 moderate, 3 low), all transitive
+in the Vercel CLI development graph. `pnpm audit --prod` reports zero. Checked
+2026-12-17.
 
 | Dependency              | Findings                                                                                                                                           | Blocker                                                                                                            |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `undici` 5.29.0         | 16, listed below                                                                                                                                   | `@vercel/cli-support` pins 5.29.0. No patched 5.x release.                                                         |
 | `@fastify/busboy` 2.1.1 | [GHSA-x8mw-p69m-v3mx](https://github.com/advisories/GHSA-x8mw-p69m-v3mx), [GHSA-gxm5-99cw-xjw9](https://github.com/advisories/GHSA-gxm5-99cw-xjw9) | Undici 5 expects Busboy 2.x; fixes are in 3.x.                                                                     |
-| `glob` 13.0.7           | [GHSA-qxr8-q827-836c](https://github.com/advisories/GHSA-qxr8-q827-836c), [GHSA-c6wh-w8c3-cv3g](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g) | Vercel builders pin NFT 1.10.0, which uses Glob 13.x. Fixes are in 14.0.6.                                         |
-| `minimatch` 10.2.6      | [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249), [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4) | Glob and Python analysis still select 10.x or earlier. Fixes are in 11.x.                                          |
+| `minimatch` 10.2.6      | [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249), [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4) | Python analysis still selects 10.x or earlier. Fixes are in 11.x.                                                  |
 | `tar` 7.5.24            | 22, listed below                                                                                                                                   | The CLI builders still select 7.x. The 7.5.24 override fixes one advisory; remaining fixes require at least 8.0.2. |
 
 Undici advisories: `GHSA-g9mf-h72j-4rw9`, `GHSA-2mjp-6q6p-2qxm`,
@@ -89,3 +91,8 @@ one production-only test. The guarded E2E runner migrates a disposable,
 workspace-local database without writing `.env.local`; `pnpm setup:local`
 writes that file. For a local Vercel preset build without deploying or running
 migrations, run `NITRO_PRESET=vercel pnpm build`.
+
+`pnpm test` can fail `server/auth.server.test.ts` ("revokes old sessions after
+password changes (rememberMe: false)") with a 5 s timeout when the full suite
+runs in parallel. The test passes when run alone. Seen 2026-12-17 on the
+baseline and after the update; the cause is not fixed.
