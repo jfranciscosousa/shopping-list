@@ -18,6 +18,8 @@ overrides:
   "@vercel/hono>path-to-regexp": 8.4.2
   "@vercel/express>path-to-regexp": 8.4.2
   "@vercel/node>undici": 6.29.1
+  "@vercel/fun>semver": 7.8.6
+  "@vercel/redwood>semver": 6.3.2
 allowBuilds:
   core-js: false
   esbuild: true
