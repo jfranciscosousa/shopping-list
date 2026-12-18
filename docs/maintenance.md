@@ -85,11 +85,12 @@ major versions into the CLI graph.
 ## Local verification
 
 Run `pnpm test:e2e` and `PLAYWRIGHT_PRODUCTION=1 pnpm test:e2e` headless.
-Use a free `PLAYWRIGHT_BASE_URL` port for each run. The development run skips
-one production-only test. The guarded E2E runner migrates a disposable,
-workspace-local database without writing `.env.local`; `pnpm setup:local`
-writes that file. For a local Vercel preset build without deploying or running
-migrations, run `NITRO_PRESET=vercel pnpm build`.
+Use a free `PLAYWRIGHT_BASE_URL` port for each run. Run each command directly with
+visible output and a finite timeout. Do not pipe E2E or server commands through
+`tail`, `head`, or `tee`. The development run skips one production-only test. The
+guarded E2E runner migrates a disposable, workspace-local database without writing
+`.env.local`; `pnpm setup:local` writes that file. For a local Vercel preset build
+without deploying or running migrations, run `NITRO_PRESET=vercel pnpm build`.
 
 `pnpm test` can fail `server/auth.server.test.ts` ("revokes old sessions after
 password changes (rememberMe: false)") with a 5 s timeout when the full suite

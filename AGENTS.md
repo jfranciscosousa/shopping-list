@@ -19,6 +19,7 @@ For local setup, local database state, development servers, AI Gateway validatio
 testing, follow `.agents/skills/local-dev/SKILL.md`.
 Use `agent-browser` for manual controlled agent-led testing; use `pnpm test:e2e` for automated testing.
 All browser tests must run headless. Pass `--headed false` explicitly on `agent-browser` launches. Do not open a visible browser for testing.
+Run each E2E command directly with visible output. Never pipe `pnpm test:e2e`, `pnpm dev`, or `pnpm start` through `tail`, `head`, `tee`, or a pipeline. A child server can hold the pipe open after the test exits, hide progress, and look like a stall. Run the development and production E2E commands in separate tool calls with a finite timeout. If a run times out, stop it, check for leftover Vite, Node, or Chromium processes on the port, and inspect `test-results/` before retrying.
 
 # Database Instructions
 
