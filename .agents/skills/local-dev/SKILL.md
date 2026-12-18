@@ -32,6 +32,19 @@ Set `ALLOWED_DEV_ORIGINS` if the app is opened through another development hostn
 - Use `pnpm db:reset:local` before a manual flow needs a known fixture state.
 - Use `pnpm test:e2e` to self-test browser behavior. It recreates an isolated E2E database and
   must never be pointed at a user-supplied or remote `DATABASE_URL`.
+- Run each E2E command alone with visible output:
+
+  ```bash
+  PLAYWRIGHT_BASE_URL=http://127.0.0.1:$PORT pnpm test:e2e
+  PLAYWRIGHT_BASE_URL=http://127.0.0.1:$PORT PLAYWRIGHT_PRODUCTION=1 pnpm test:e2e
+  ```
+
+  Never pipe `pnpm test:e2e`, `pnpm dev`, or `pnpm start` through `tail`, `head`, `tee`, or a
+  pipeline. A child server can hold the pipe open after the test exits. The pipe hides progress
+  and makes a completed or failed test look like a stall. Do not combine the two E2E commands in
+  one shell call. Set a finite timeout. After a timeout, check for leftover Vite, Node, or
+  Chromium processes on the port, then inspect `test-results/` before retrying.
+
 - For code changes, run the checks relevant to the change; normally:
 
   ```bash
