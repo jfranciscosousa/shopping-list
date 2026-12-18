@@ -8,10 +8,13 @@
   CI reads Node.js and pnpm from `.tool-versions`. Match the CI PostgreSQL image
   tag to the PostgreSQL pin.
 - `vercel.json` runs `pnpm db:migrate` before `pnpm build`, including on Preview
-  builds. The [November maintenance PR (#83)](https://github.com/jfranciscosousa/shopping-list/pull/83)
-  triggered a [Vercel Preview deployment](https://vercel.com/francisco-sousas-projects-4cbce6c9/shopping-list/4igHDZSad2zyDKitx9pD3t6QD2e7).
-  Verify the Preview deployment policy and direct database target before publishing a
-  branch. The Preview database settings were not verified.
+  builds. Vercel project `shopping-list` defines `DATABASE_URL` and
+  `DATABASE_URL_UNPOOLED` for both Production and Preview. Verified with
+  `vercel env ls` on 2026-12-18; values are hidden, so the Preview and Production
+  databases may be the same. Treat a review branch push as a possible migration
+  against the live database. Publish only branches that add no migration files, or
+  verify the target first. Recent PRs (#85 to #87) published Preview deployments
+  this way.
 
 ## Holds and prereleases
 
@@ -19,24 +22,24 @@
   snapshot in both `db:check` and `db:generate` and requires `drizzle-kit up`.
   The stable tags (`0.45.4` and `0.31.11`) predate the 1.0 migration line.
   Review the snapshot conversion and verify migrations on fresh and existing
-  disposable databases before upgrading. Rechecked 2026-12-17: Drizzle rc.6 is still the newest tag and Kit rc.6 still
+  disposable databases before upgrading. Rechecked 2026-12-18: Drizzle rc.6 is still the newest tag and Kit rc.6 still
   fails `db:check`.
 - Nitro `3.0.261211-rc` is the latest release and has no stable release. Recheck
-  when Nitro ships a stable release. Checked 2026-12-17.
+  when Nitro ships a stable release. Checked 2026-12-18.
 - Babel still pins `gensync` `1.0.0-beta.2` and uses `@jridgewell/gen-mapping`
   `0.4.0-beta.0`. The former has no stable release; the stable gen-mapping tag
   is on the older `0.3` line. Recheck when Babel selects stable versions.
-  Checked 2026-12-10.
+  Checked 2026-12-18.
 - Vercel CLI's optional builders still select Micro `9.3.5-canary.3` and
   Rolldown `1.0.0-rc.1` despite newer stable releases. The optional WASI
   dependencies in the CLI graph report missing `@emnapi/core` and
   `@emnapi/runtime` peers. Linux x64 uses native bindings; WASI was not tested.
-  Recheck when the builders update these dependencies. Checked 2026-12-10.
+  Recheck when the builders update these dependencies. Checked 2026-12-18.
 
 ## Audit overrides
 
 Remove an override when the upstream parent selects a fixed version. Removal
-checks still selected older versions on these edges. Checked 2026-12-17.
+checks still selected older versions on these edges. Checked 2026-12-18.
 
 | Parent                                                     | Dependency and version                                 |
 | ---------------------------------------------------------- | ------------------------------------------------------ |
@@ -54,7 +57,7 @@ checks still selected older versions on these edges. Checked 2026-12-17.
 
 `pnpm audit` reports 42 findings (27 high, 12 moderate, 3 low), all transitive
 in the Vercel CLI development graph. `pnpm audit --prod` reports zero. Checked
-2026-12-17.
+2026-12-18.
 
 | Dependency              | Findings                                                                                                                                           | Blocker                                                                                                            |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
