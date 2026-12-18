@@ -2,8 +2,8 @@
 
 ## Runtime and builds
 
-- Node.js is pinned only in `.tool-versions`. CI reads it from there. The
-  repository has no `engines`, Dockerfile, `.node-version`, or `mise.toml`.
+- `.tool-versions` pins the exact Node.js version for local development and CI.
+- Vercel selects Node.js `26.x` from `package.json` (`engines.node`). Recorded 2026-12-18.
 - Keep pnpm in `.tool-versions` and `package.json` (`packageManager`) in sync.
   CI reads Node.js and pnpm from `.tool-versions`. Match the CI PostgreSQL image
   tag to the PostgreSQL pin.
@@ -11,8 +11,7 @@
   builds. The [November maintenance PR (#83)](https://github.com/jfranciscosousa/shopping-list/pull/83)
   triggered a [Vercel Preview deployment](https://vercel.com/francisco-sousas-projects-4cbce6c9/shopping-list/4igHDZSad2zyDKitx9pD3t6QD2e7).
   Verify the Preview deployment policy and direct database target before publishing a
-  branch. The repository does not pin the hosted Node.js version. The current
-  Vercel runtime and Preview database settings were not verified.
+  branch. The Preview database settings were not verified.
 
 ## Holds and prereleases
 
