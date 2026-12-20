@@ -243,3 +243,7 @@ OPENAI_API_KEY="sk-..."  # For AI features
 7. Test optimistic updates work correctly
 
 [Runtime and dependency maintenance](docs/maintenance.md)
+
+## TypeScript checks
+
+Always run `tsrs` with `--fast`. The package scripts already do this. If you run `tsrs` directly, add `--fast`. If a result looks wrong, compare with `--fast false`.
