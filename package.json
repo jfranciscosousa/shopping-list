@@ -24,7 +24,7 @@
     "lint:fix": "oxlint --fix",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
-    "typecheck": "tsrs --noEmit",
+    "typecheck": "tsrs --fast --noEmit",
     "test": "tsx scripts/run-vitest.ts run",
     "test:watch": "tsx scripts/run-vitest.ts",
     "test:e2e": "tsx scripts/run-e2e.ts",
