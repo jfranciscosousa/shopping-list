@@ -59,7 +59,7 @@ jobs:
         run: pnpm db:migrate
 
       - name: Install Playwright Chromium
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm exec playwright install chromium
 
       - name: E2E tests
         run: pnpm test:e2e:ci
