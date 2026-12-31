@@ -23,8 +23,8 @@ a DDL-capable direct PostgreSQL URL and must not be used by the application runt
 It preserves every row, relationship, timestamp, and installed foreign-key action.
 New rows use PostgreSQL's `gen_random_uuid()` default.
 
-Vercel runs `pnpm db:migrate` before `next build` through `vercel.json`.
-The Vercel build uses `MIGRATION_DATABASE_URL`, or its configured
+Vercel runs `pnpm db:migrate` before `pnpm build` on Production only.
+Preview builds skip database migrations. Production uses `MIGRATION_DATABASE_URL`, or its configured
 `DATABASE_URL_UNPOOLED` when no explicit migration URL is set. The migration runner
 requires this direct URL and holds a session advisory lock before Drizzle reads the migration journal. Concurrent deployments wait.
 Drizzle commits the schema conversion and journal entry in one transaction. A
@@ -34,9 +34,8 @@ Before deploying:
 
 1. Back up production and verify that the backup can be restored.
 2. Test the migration on a disposable production clone.
-3. Verify the direct `MIGRATION_DATABASE_URL` or `DATABASE_URL_UNPOOLED` for each
-   Vercel environment. Preview deployments must use a separate database, never
-   the production database.
+3. Verify the direct `MIGRATION_DATABASE_URL` or `DATABASE_URL_UNPOOLED` for
+   Production. To test a migration before release, use a disposable database.
 4. Disable application traffic for the cutover. The migration locks and rewrites
    the tables. The old application cannot use UUIDs after the migration commits.
 5. Deploy, verify the new application, then restore traffic. Users must sign in
