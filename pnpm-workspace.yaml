@@ -1,17 +1,13 @@
 autoInstallPeers: false
 shamefullyHoist: true
 minimumReleaseAge: 0
-minimumReleaseAgeExclude:
-  - tsrs@7.1.0
-  - "@tsrs/*@7.1.0"
 overrides:
   "@vercel/container>tar": 7.5.24
   "@vercel/fun>tar": 7.5.24
   "@vercel/static-config>ajv": 8.20.0
   "@vercel/python-analysis>minimatch": 10.2.6
-  "@vercel/python-analysis>js-yaml": 4.3.2
+  "@vercel/python-analysis>js-yaml": 4.3.3
   "@vercel/cli-support>smol-toml": 1.9.1
-  "@vercel/cli-config@0.3.1>zod": 4.6.7
   "@vercel/container>smol-toml": 1.9.1
   "@vercel/python-analysis>smol-toml": 1.9.1
   "@vercel/rust>smol-toml": 1.9.1
@@ -20,9 +16,8 @@ overrides:
   "@vercel/backends>path-to-regexp": 8.4.2
   "@vercel/hono>path-to-regexp": 8.4.2
   "@vercel/express>path-to-regexp": 8.4.2
-  "@vercel/node>undici": 6.29.1
+  "@vercel/node>undici": 6.29.2
   "@vercel/fun>semver": 7.8.6
-  "@vercel/redwood>semver": 6.3.2
 allowBuilds:
   core-js: false
   esbuild: true

@@ -1,4 +1,4 @@
 {
   "framework": null,
-  "buildCommand": "MIGRATION_DATABASE_URL=\"${MIGRATION_DATABASE_URL:-$DATABASE_URL_UNPOOLED}\" pnpm db:migrate && pnpm build"
+  "buildCommand": "case \"$VERCEL_ENV\" in production) MIGRATION_DATABASE_URL=\"${MIGRATION_DATABASE_URL:-$DATABASE_URL_UNPOOLED}\" pnpm db:migrate || exit $? ;; preview) echo 'Skipping migrations on Preview.' ;; *) echo 'Invalid VERCEL_ENV' >&2; exit 1 ;; esac; pnpm build"
 }
